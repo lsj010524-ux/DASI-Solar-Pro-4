@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>다시찾음 (DASI) — 표현이 달라도 연결하는 AI 분실물 매칭</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-mark">DASI</span>
+      <span class="brand-text">다시찾음</span>
+    </div>
+    <nav class="nav-links">
+      <button class="nav-btn active" data-page="report">분실 신고</button>
+      <button class="nav-btn" data-page="found">습득물 등록</button>
+      <button class="nav-btn" data-page="history">나의 신고</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 분실 신고 페이지 -->
+    <section class="page" id="page-report">
+      <div class="page-hero">
+        <h1 class="page-title">분실물을 신고하세요</h1>
+        <p class="page-sub">잃어버린 물건의 설명을 자연스럽게 적으면, 비슷한 습득물을 찾아드려요. 로그인이 필요 없어요.</p>
+      </div>
+
+      <div class="demo-card" id="demo-quick">
+        <p class="demo-label">✨ 바로 시연해 보기 — 예시를 누르면 서류가 미리 채워져요</p>
+        <div class="demo-buttons">
+          <button class="demo-btn" data-demo="demo-lost-1">아이보리색 에어팟 (아산도서관)</button>
+          <button class="demo-btn" data-demo="demo-lost-2">흰색 무선이어폰 충전 케이스</button>
+        </div>
+      </div>
+
+      <form class="form-card" id="report-form">
+        <div class="field">
+          <label for="lost-desc">잃어버린 물건 설명 (자연어로)</label>
+          <textarea id="lost-desc" rows="3" placeholder="예: 어제 아산도서관에서 아이보리색 에어팟을 잃어버렸어요."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="lost-color">색상</label>
+            <select id="lost-color">
+              <option value="">선택 (모르면 비워 두세요)</option>
+              <option>흰색</option>
+              <option>아이보리색/베이지</option>
+              <option>검은색</option>
+              <option>회색</option>
+              <option>은색/메탈</option>
+              <option>남색</option>
+              <option>빨간색</option>
+              <option>노란색</option>
+              <option>초록색</option>
+              <option>분홍색</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lost-category">물건 종류</label>
+            <select id="lost-category">
+              <option value="">선택 (모르면 비워 두세요)</option>
+              <option>이어폰/헤드폰</option>
+              <option>지갑/카드지갑</option>
+              <option>가방/ backpack</option>
+              <option>우산</option>
+              <option>노트북/태블릿</option>
+              <option>휴대폰</option>
+              <option>책/노트</option>
+              <option>화장품/파우치</option>
+              <option>열쇠</option>
+              <option>시계</option>
+              <option>옷/의류</option>
+              <option>기타</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="lost-place">잃은 장소</label>
+            <input id="lost-place" list="place-list" placeholder="예: 아산도서관 2층">
+            <datalist id="place-list">
+              <option value="아산도서관 1층">
+              <option value="아산도서관 2층">
+              <option value="아산도서관 열람실">
+              <option value="학생회관">
+              <option value="중앙식당">
+              <option value="공과대학 로비">
+              <option value="도서관 앞 광장">
+              <option value="기숙사">
+              <option value="운동장">
+              <option value="편의점">
+              <option value="기타">
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="lost-time">잃은 시기</label>
+            <input id="lost-time" type="datetime-local">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="lost-features">특징 (모양, 브랜드, 크기 등)</label>
+          <input id="lost-features" placeholder="예: 애플 정품, 커널형, 케이스 포함">
+        </div>
+
+        <div class="field">
+          <label for="lost-photo">사진 첨부 (선택)</label>
+          <div class="photo-zone" id="photo-zone">
+            <input type="file" id="lost-photo" accept="image/*" multiple hidden>
+            <label for="lost-photo" class="photo-label">
+              <span class="photo-icon">📷</span>
+              <span>사진을 끌어오거나 클릭해 첨부하세요</span>
+            </label>
+            <div class="photo-previews" id="lost-previews"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">신고 접수 & 찾기</button>
+          <button type="reset" class="btn-ghost">지우기</button>
+        </div>
+        <p class="form-note">개인정보(이름, 연락처 등)는 받지 않아요. 설명은 매칭에 필요한 범위에서만 사용해요.</p>
+      </form>
+
+      <div class="result-area" id="lost-result" hidden></div>
+    </section>
+
+    <!-- 습득물 등록 페이지 -->
+    <section class="page" id="page-found" hidden>
+      <div class="page-hero">
+        <h1 class="page-title">습득물을 등록하세요</h1>
+        <p class="page-sub">길에서 주운 물건의 정보를 올리면, 잃어버린 사람이 찾아갈 수 있어요.</p>
+      </div>
+
+      <div class="demo-card" id="demo-quick-found">
+        <p class="demo-label">✨ 바로 시연해 보기 — 예시를 누르면 서류가 미리 채워져요</p>
+        <div class="demo-buttons">
+          <button class="demo-btn" data-demo="demo-found-1">흰색 무선이어폰 충전 케이스 (주움)</button>
+        </div>
+      </div>
+
+      <form class="form-card" id="found-form">
+        <div class="field">
+          <label for="found-desc">습득한 물건 설명 (자연어로)</label>
+          <textarea id="found-desc" rows="3" placeholder="예: 흰색 무선이어폰 충전 케이스를 학생회관 앞에서 주웠어요."></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="found-color">색상</label>
+            <select id="found-color">
+              <option value="">선택 (모르면 비워 두세요)</option>
+              <option>흰색</option>
+              <option>아이보리색/베이지</option>
+              <option>검은색</option>
+              <option>회색</option>
+              <option>은색/메탈</option>
+              <option>남색</option>
+              <option>빨간색</option>
+              <option>노란색</option>
+              <option>초록색</option>
+              <option>분홍색</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="found-category">물건 종류</label>
+            <select id="found-category">
+              <option value="">선택 (모르면 비워 두세요)</option>
+              <option>이어폰/헤드폰</option>
+              <option>지갑/카드지갑</option>
+              <option>가방/ backpack</option>
+              <option>우산</option>
+              <option>노트북/태블릿</option>
+              <option>휴대폰</option>
+              <option>책/노트</option>
+              <option>화장품/파우치</option>
+              <option>열쇠</option>
+              <option>시계</option>
+              <option>옷/의류</option>
+              <option>기타</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="found-place">주운 장소</label>
+            <input id="found-place" list="found-place-list" placeholder="예: 학생회관 앞">
+            <datalist id="found-place-list">
+              <option value="학생회관 앞">
+              <option value="중앙식당 앞">
+              <option value="아산도서관 1층">
+              <option value="아산도서관 2층">
+              <option value="공과대학 로비">
+              <option value="기숙사 로비">
+              <option value="운동장">
+              <option value="편의점">
+              <option value="기타">
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="found-time">주운 시기</label>
+            <input id="found-time" type="datetime-local">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="found-features">특징 (모양, 브랜드, 크기 등)</label>
+          <input id="found-features" placeholder="예: 애플 정품 충전 케이스, 무선 이어폰은 없음">
+        </div>
+
+        <div class="field">
+          <label for="found-photo">사진 첨부 (선택)</label>
+          <div class="photo-zone" id="photo-zone-found">
+            <input type="file" id="found-photo" accept="image/*" multiple hidden>
+            <label for="found-photo" class="photo-label">
+              <span class="photo-icon">📷</span>
+              <span>사진을 끌어오거나 클릭해 첨부하세요</span>
+            </label>
+            <div class="photo-previews" id="found-previews"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">습득물 등록</button>
+          <button type="reset" class="btn-ghost">지우기</button>
+        </div>
+        <p class="form-note">주운 물건의 사진은 주인이 확인하는 데 도움이 돼요. 개인정보는 받지 않아요.</p>
+      </form>
+
+      <div class="result-area" id="found-result" hidden></div>
+    </section>
+
+    <!-- 나의 신고 페이지 -->
+    <section class="page" id="page-history" hidden>
+      <div class="page-hero">
+        <h1 class="page-title">나의 신고 내역</h1>
+        <p class="page-sub">내가 신고하고 등록한 내역을 확인해요. 브라우저에만 저장돼요.</p>
+      </div>
+
+      <div class="history-controls">
+        <div class="filter-row">
+          <button class="filter-btn active" data-filter="all">전체</button>
+          <button class="filter-btn" data-filter="lost">분실 신고</button>
+          <button class="filter-btn" data-filter="found">습득물 등록</button>
+        </div>
+        <button class="btn-ghost-outline" id="clear-history">내역 모두 삭제</button>
+      </div>
+
+      <div class="history-list" id="history-list">
+        <div class="empty-state" id="history-empty">
+          <span class="empty-icon">📭</span>
+          <p>아직 신고 내역이 없어요.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 확인 질문 모달 -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modal-title">추가 확인</h2>
+        <button class="modal-close" id="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- 로딩 표시 -->
+  <div class="loading-overlay" id="loading-overlay" hidden>
+    <div class="loading-spinner"></div>
+    <p class="loading-text" id="loading-text">찾는 중…</p>
+  </div>
+
+  <!-- 상태 배지 -->
+  <div class="status-badge" id="status-badge">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-text">데모 모드 — 실제 Solar Pro 4 호출 없이 기본 매칭으로 동작 중 (서버에 API 키 설정 시 실제 호출 가능)</span>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="matching.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
